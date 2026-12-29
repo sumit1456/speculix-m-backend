@@ -11,6 +11,12 @@ def test_health():
     assert response.json() == {"status": "ok"}
 
 
+def test_ping():
+    response = client.get("/ping")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
 def test_api_does_not_serve_frontend():
     for path in ("/", "/index.html", "/speculix.svg"):
         assert client.get(path).status_code == 404

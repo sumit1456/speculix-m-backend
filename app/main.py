@@ -40,3 +40,8 @@ app.include_router(internal.router)
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/ping")
+def ping():
+    return {"status": "ok"}
