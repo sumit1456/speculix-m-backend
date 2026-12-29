@@ -1,0 +1,33 @@
+# Render Blueprint (note: Render requires the filename render.yaml)
+services:
+  - type: web
+    name: speculix-m-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Override Dockerfile's default worker CMD so this service runs the FastAPI server.
+    dockerCommand: sh -c "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Run 2 embedded PDF worker threads inside the API process (single-service setup).
+      - key: SPECULIX_WORKERS
+        value: "2"
+      - key: SPECULIX_DB
+        value: /service/data/reports.sqlite3
+      - key: SPECULIX_REPORTS_DIR
+        value: /reports
+      # Comma-separated allowed browser origins (no trailing slash).
+      - key: SPECULIX_CORS_ORIGINS
+        value: https://speculix-m-frontend.amplify.app
+
+    # Optional: persistent storage requires a paid plan (e.g. plan: starter).
+    # Without a disk, SQLite and generated PDFs reset on every restart/deploy.
+    # disk:
+    #   name: speculix-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # If you enable the disk above, update the envVars to:
+    #   SPECULIX_DB=/var/data/reports.sqlite3
+    #   SPECULIX_REPORTS_DIR=/var/data/reports
