@@ -7,7 +7,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     # Override Dockerfile's default worker CMD so this service runs the FastAPI server.
-    dockerCommand: "/bin/sh -c 'exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}'"
+    dockerCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port 10000
     healthCheckPath: /ping
     autoDeploy: true
     envVars:
